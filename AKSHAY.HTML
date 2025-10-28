@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Booking Queue System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-enqueue {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .btn-dequeue {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .queue-display {
+            min-height: 200px;
+        }
+
+        .queue-item {
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .queue-item span {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .queue-number {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .empty-queue {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .code-section {
+            grid-column: 1 / -1;
+        }
+
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .keyword { color: #569cd6; }
+        .function { color: #dcdcaa; }
+        .string { color: #ce9178; }
+        .comment { color: #6a9955; }
+        .number { color: #b5cea8; }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎫 Ticket Booking Queue System</h1>
+        
+        <div class="grid">
+            <div class="card">
+                <h2>Queue Operations</h2>
+                <div id="messageArea"></div>
+                
+                <div class="controls">
+                    <input type="text" id="customerName" placeholder="Enter customer name...">
+                    <button class="btn-enqueue" onclick="enqueue()">Book Ticket</button>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn-dequeue" onclick="dequeue()" style="flex: 1;">Serve Customer</button>
+                    <button class="btn-clear" onclick="clearQueue()" style="flex: 1;">Clear Queue</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Waiting Queue (<span id="queueCount">0</span>)</h2>
+                <div class="queue-display" id="queueDisplay">
+                    <div class="empty-queue">No customers waiting</div>
+                </div>
+            </div>
+
+            <div class="card code-section">
+                <h2>C Implementation Code</h2>
+                <pre><code><span class="comment">// Queue Implementation using Linked List</span>
+<span class="keyword">#include</span> <span class="string">&lt;stdio.h&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;stdlib.h&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;string.h&gt;</span>
+
+<span class="keyword">typedef struct</span> Node {
+    <span class="keyword">char</span> name[<span class="number">50</span>];
+    <span class="keyword">struct</span> Node* next;
+} Node;
+
+<span class="keyword">typedef struct</span> {
+    Node* front;
+    Node* rear;
+    <span class="keyword">int</span> size;
+} Queue;
+
+<span class="comment">// Initialize queue</span>
+<span class="keyword">void</span> <span class="function">initQueue</span>(Queue* q) {
+    q-&gt;front = q-&gt;rear = <span class="keyword">NULL</span>;
+    q-&gt;size = <span class="number">0</span>;
+}
+
+<span class="comment">// Enqueue (Book Ticket)</span>
+<span class="keyword">void</span> <span class="function">enqueue</span>(Queue* q, <span class="keyword">char</span>* name) {
+    Node* newNode = (Node*)<span class="function">malloc</span>(<span class="keyword">sizeof</span>(Node));
+    <span class="function">strcpy</span>(newNode-&gt;name, name);
+    newNode-&gt;next = <span class="keyword">NULL</span>;
+    
+    <span class="keyword">if</span> (q-&gt;rear == <span class="keyword">NULL</span>) {
+        q-&gt;front = q-&gt;rear = newNode;
+    } <span class="keyword">else</span> {
+        q-&gt;rear-&gt;next = newNode;
+        q-&gt;rear = newNode;
+    }
+    q-&gt;size++;
+    <span class="function">printf</span>(<span class="string">"Ticket booked for %s.\n"</span>, name);
+}
+
+<span class="comment">// Dequeue (Serve Customer)</span>
+<span class="keyword">void</span> <span class="function">dequeue</span>(Queue* q) {
+    <span class="keyword">if</span> (q-&gt;front == <span class="keyword">NULL</span>) {
+        <span class="function">printf</span>(<span class="string">"Queue is empty!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    
+    Node* temp = q-&gt;front;
+    <span class="function">printf</span>(<span class="string">"Ticket issued to %s.\n"</span>, temp-&gt;name);
+    q-&gt;front = q-&gt;front-&gt;next;
+    
+    <span class="keyword">if</span> (q-&gt;front == <span class="keyword">NULL</span>) {
+        q-&gt;rear = <span class="keyword">NULL</span>;
+    }
+    
+    <span class="function">free</span>(temp);
+    q-&gt;size--;
+}
+
+<span class="comment">// Display Queue</span>
+<span class="keyword">void</span> <span class="function">displayQueue</span>(Queue* q) {
+    <span class="keyword">if</span> (q-&gt;front == <span class="keyword">NULL</span>) {
+        <span class="function">printf</span>(<span class="string">"Queue is empty!\n"</span>);
+        <span class="keyword">return</span>;
+    }
+    
+    <span class="function">printf</span>(<span class="string">"Customers waiting in queue:\n"</span>);
+    Node* current = q-&gt;front;
+    <span class="keyword">int</span> position = <span class="number">1</span>;
+    
+    <span class="keyword">while</span> (current != <span class="keyword">NULL</span>) {
+        <span class="function">printf</span>(<span class="string">"%d. %s\n"</span>, position++, current-&gt;name);
+        current = current-&gt;next;
+    }
+}</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const queue = [];
+
+        function showMessage(text, type) {
+            const messageArea = document.getElementById('messageArea');
+            const msg = document.createElement('div');
+            msg.className = message ${type};
+            msg.textContent = text;
+            messageArea.innerHTML = '';
+            messageArea.appendChild(msg);
+            
+            setTimeout(() => {
+                msg.style.opacity = '0';
+                setTimeout(() => msg.remove(), 500);
+            }, 3000);
+        }
+
+        function enqueue() {
+            const input = document.getElementById('customerName');
+            const name = input.value.trim();
+            
+            if (name === '') {
+                showMessage('Please enter a customer name!', 'error');
+                return;
+            }
+            
+            queue.push(name);
+            input.value = '';
+            showMessage(Ticket booked for ${name}., 'success');
+            updateDisplay();
+        }
+
+        function dequeue() {
+            if (queue.length === 0) {
+                showMessage('Queue is empty!', 'error');
+                return;
+            }
+            
+            const customer = queue.shift();
+            showMessage(Ticket issued to ${customer}., 'success');
+            updateDisplay();
+        }
+
+        function clearQueue() {
+            if (queue.length === 0) {
+                showMessage('Queue is already empty!', 'error');
+                return;
+            }
+            queue.length = 0;
+            showMessage('Queue cleared successfully!', 'success');
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const display = document.getElementById('queueDisplay');
+            const count = document.getElementById('queueCount');
+            
+            count.textContent = queue.length;
+            
+            if (queue.length === 0) {
+                display.innerHTML = '<div class="empty-queue">No customers waiting</div>';
+                return;
+            }
+            
+            display.innerHTML = queue.map((name, index) => `
+                <div class="queue-item">
+                    <span>${name}</span>
+                    <span class="queue-number">Position ${index + 1}</span>
+                </div>
+            `).join('');
+        }
+
+        // Allow Enter key to book ticket
+        document.getElementById('customerName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                enqueue();
+            }
+        });
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
